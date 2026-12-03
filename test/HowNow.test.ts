@@ -160,7 +160,11 @@ describe('HowNow', () => {
                     .map((s) => s.tokenKey);
                 expect(tokens).toEqual(['test.double', 'test.operand', 'test.add', 'test.half']);
                 expect(build().toDisplayFormat().steps).toEqual(build().getSteps());
-                expect(build().getSteps().some((s) => 'operandSteps' in s)).toBe(false);
+                expect(
+                    build()
+                        .getSteps()
+                        .some((s) => 'operandSteps' in s),
+                ).toBe(false);
             });
 
             it('nests the operand history under the step that used it in toDisplayTree()', () => {
