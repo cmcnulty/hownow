@@ -148,6 +148,38 @@ describe('HowNow', () => {
             expect(label.interpolation).toMatchObject({ factor: 0.976 });
         });
 
+        describe('operand histories', () => {
+            const build = () => {
+                const operand = new HowNow(10).as('test.double').multiply(2).label('test.operand');
+                return new HowNow(5).as('test.add', { which: 'operand' }).add(operand).as('test.half').div(2);
+            };
+
+            it('keeps flat steps in the original order: operand steps, then the step that used them', () => {
+                const tokens = build()
+                    .getSteps()
+                    .map((s) => s.tokenKey);
+                expect(tokens).toEqual(['test.double', 'test.operand', 'test.add', 'test.half']);
+                expect(build().toDisplayFormat().steps).toEqual(build().getSteps());
+                expect(build().getSteps().some((s) => 'operandSteps' in s)).toBe(false);
+            });
+
+            it('nests the operand history under the step that used it in toDisplayTree()', () => {
+                const { value, steps } = build().toDisplayTree();
+                expect(value).toBe(12.5);
+                expect(steps.map((s) => s.tokenKey)).toEqual(['test.add', 'test.half']);
+                expect(steps[0].operandSteps?.map((s) => s.tokenKey)).toEqual(['test.double', 'test.operand']);
+                expect(steps[1].operandSteps).toBeUndefined();
+            });
+
+            it('flattens nested operands at any depth', () => {
+                const inner = new HowNow(1).as('test.inner').add(1);
+                const middle = new HowNow(0).as('test.middle').add(inner);
+                const outer = new HowNow(0).as('test.outer').add(middle);
+                expect(outer.getSteps().map((s) => s.tokenKey)).toEqual(['test.inner', 'test.middle', 'test.outer']);
+                expect(outer.toDisplayTree().steps[0].operandSteps?.[0].operandSteps?.[0].tokenKey).toBe('test.inner');
+            });
+        });
+
         it('should track multiple steps', () => {
             const result = new HowNow(100).as('test.add').add(50).as('test.multiply').multiply(2);
 

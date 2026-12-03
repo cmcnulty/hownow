@@ -48,12 +48,29 @@ export type CalcStep = {
     metadata?: Record<string, unknown>;
     // Values to interpolate into the translated string
     interpolation?: Record<string, string | number>;
+    /**
+     * When the operand was itself a HowNow, the steps that produced it. Only
+     * present in toDisplayTree(); getSteps() and toDisplayFormat() flatten these
+     * in place, just before the step that used them.
+     */
+    operandSteps?: CalcStep[];
 };
 
 export type DisplayFormat = {
     value: number;
     steps: CalcStep[];
 };
+
+/** Flattens nested operand histories into the flat order: operand steps, then the step that used them. */
+function flattenSteps(steps: CalcStep[]): CalcStep[] {
+    return steps.flatMap((step) => {
+        if (!step.operandSteps) {
+            return [step];
+        }
+        const { operandSteps, ...flatStep } = step;
+        return [...flattenSteps(operandSteps), flatStep];
+    });
+}
 
 class HowNow {
     private static debugMode: boolean = false;
@@ -244,9 +261,9 @@ class HowNow {
 
         if (HowNow.debugMode) {
             newHowNow.steps = [...this.steps];
-            if (num instanceof HowNow) {
-                newHowNow.steps.push(...num.steps);
-            }
+            // Keep the operand's own history nested under this step, so
+            // toDisplayTree() can show where each sub-calculation came from.
+            const operandSteps = num instanceof HowNow && num.steps.length > 0 ? [...num.steps] : undefined;
 
             // Use custom token if provided via .as(), otherwise use generic operation token
             const tokenKey = this.nextOperationToken || `calc.operation.${operator}`;
@@ -269,6 +286,7 @@ class HowNow {
                 result: result.toNumber(),
                 metadata,
                 interpolation,
+                ...(operandSteps ? { operandSteps } : {}),
             });
 
             // Clear the next operation context (it's been used)
@@ -334,10 +352,11 @@ class HowNow {
     }
 
     toDisplayFormat(): DisplayFormat {
+        const steps = flattenSteps(this.steps);
         const tableMap = new Map<string, Array<{ key: string; value: number }>>();
 
         // Extract table lookups from steps
-        this.steps.forEach((step) => {
+        steps.forEach((step) => {
             if (step.metadata?.table && step.metadata?.key) {
                 const tableKey = step.metadata.table as string;
                 const existing = tableMap.get(tableKey) || [];
@@ -348,12 +367,23 @@ class HowNow {
 
         return {
             value: this.valueOf(),
-            steps: this.steps,
+            steps,
+        };
+    }
+
+    /**
+     * Like toDisplayFormat(), but steps that used another HowNow keep that
+     * operand's history nested in `operandSteps` instead of inlined before them.
+     */
+    toDisplayTree(): DisplayFormat {
+        return {
+            value: this.valueOf(),
+            steps: [...this.steps],
         };
     }
 
     getSteps(): CalcStep[] {
-        return [...this.steps];
+        return flattenSteps(this.steps);
     }
 
     getMetadata(): Map<string, unknown> {
