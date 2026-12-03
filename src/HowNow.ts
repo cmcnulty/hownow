@@ -11,6 +11,27 @@ export enum Operator {
     DIVIDE = '/',
 }
 
+/**
+ * Copies metadata values usable in a translated sentence into `interpolation`.
+ * Numeric objects (HowNow, Decimal) become plain numbers, so metadata such as
+ * `{ factor: someHowNow }` can be interpolated; other objects are skipped.
+ */
+function mergeInterpolation(
+    interpolation: Record<string, string | number>,
+    metadata: Record<string, unknown> | undefined,
+): void {
+    if (!metadata) {
+        return;
+    }
+    for (const [key, value] of Object.entries(metadata)) {
+        if (typeof value === 'string' || typeof value === 'number') {
+            interpolation[key] = value;
+        } else if (value instanceof HowNow || Decimal.isDecimal(value)) {
+            interpolation[key] = Number(value.valueOf());
+        }
+    }
+}
+
 type OperatorFunction = (a: Decimal.Value, b: Decimal.Value) => Decimal;
 const operatorMap: Record<Operator, OperatorFunction> = {
     [Operator.ADD]: (a, b) => new Decimal(a).plus(b),
@@ -90,13 +111,7 @@ class HowNow {
             const interpolation: Record<string, string | number> = {
                 result: this.valueOf(),
             };
-            if (metadata) {
-                Object.entries(metadata).forEach(([key, value]) => {
-                    if (typeof value === 'string' || typeof value === 'number') {
-                        interpolation[key] = value;
-                    }
-                });
-            }
+            mergeInterpolation(interpolation, metadata);
 
             this.steps.push({
                 tokenKey,
@@ -135,13 +150,7 @@ class HowNow {
             const interpolation: Record<string, string | number> = {
                 result: this.valueOf(),
             };
-            if (metadata) {
-                Object.entries(metadata).forEach(([key, value]) => {
-                    if (typeof value === 'string' || typeof value === 'number') {
-                        interpolation[key] = value;
-                    }
-                });
-            }
+            mergeInterpolation(interpolation, metadata);
 
             this.steps.push({
                 tokenKey,
@@ -211,13 +220,7 @@ class HowNow {
                 input: this.valueOf(),
                 result: result.toNumber(),
             };
-            if (metadata) {
-                Object.entries(metadata).forEach(([key, value]) => {
-                    if (typeof value === 'string' || typeof value === 'number') {
-                        interpolation[key] = value;
-                    }
-                });
-            }
+            mergeInterpolation(interpolation, metadata);
 
             newHowNow.steps.push({
                 tokenKey,
@@ -257,13 +260,7 @@ class HowNow {
             };
 
             // Merge any metadata into interpolation
-            if (metadata) {
-                Object.entries(metadata).forEach(([key, value]) => {
-                    if (typeof value === 'string' || typeof value === 'number') {
-                        interpolation[key] = value;
-                    }
-                });
-            }
+            mergeInterpolation(interpolation, metadata);
 
             newHowNow.steps.push({
                 tokenKey,

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
+import { Decimal } from 'decimal.js';
 import HowNow, { Operator } from '../src/HowNow.js';
 
 describe('HowNow', () => {
@@ -132,6 +133,19 @@ describe('HowNow', () => {
                 result: 200,
                 factor: 2,
             });
+        });
+
+        it('should interpolate HowNow and Decimal metadata as plain numbers', () => {
+            const factor = new HowNow(0.976);
+            const result = new HowNow(100)
+                .as('test.multiply', { factor, decimal: new Decimal('1.5'), skipped: { nested: 1 } })
+                .multiply(factor)
+                .label('test.label', { factor });
+
+            const [operation, label] = result.getSteps();
+            expect(operation.interpolation).toMatchObject({ factor: 0.976, decimal: 1.5 });
+            expect(operation.interpolation).not.toHaveProperty('skipped');
+            expect(label.interpolation).toMatchObject({ factor: 0.976 });
         });
 
         it('should track multiple steps', () => {
