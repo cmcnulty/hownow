@@ -15,50 +15,53 @@ npm run test:watch
 
 ## Test Coverage
 
-Current test coverage: **85%**
-
-### Coverage Breakdown
-- **Statements**: 85.27%
-- **Branches**: 77.77%
-- **Functions**: 91.42%
-- **Lines**: 85.27%
+The current numbers are on the coverage badge in the [README](README.md), and the full report is at
+<https://cmcnulty.github.io/hownow/coverage/>. `npm run test:coverage` writes the same report to `coverage/`.
 
 ## Test Structure
 
 Tests are organized by functionality:
 
 ### Basic Operations
+
 - Creating HowNow instances
 - Addition, subtraction, multiplication, division
 - Chaining operations
 
 ### Rounding Operations
+
 - Floor with/without precision
 - Round to precision
 
 ### Comparison Operations
+
 - Greater than, less than
 - Maximum value selection
 
 ### Debug Mode
+
 - Disabled mode (no tracking overhead)
 - Enabled mode (step tracking)
 - Step metadata and interpolation
 
 ### Labeling Methods
+
 - Labels, rollups, steps
 - Conditional branching
 
 ### Display Format
+
 - Output formatting
 - Step collection
 
 ### BigNumber Precision
+
 - Decimal precision
 - Large numbers
 - Very small decimals
 
 ### HowNow Operations
+
 - Operations between HowNow instances
 - Step merging
 
@@ -77,8 +80,7 @@ When adding new functionality to HowNow:
 ```typescript
 describe('New Feature', () => {
     it('should do something specific', () => {
-        const result = new HowNow(100)
-            .newMethod(arg);
+        const result = new HowNow(100).newMethod(arg);
 
         expect(result.valueOf()).toBe(expectedValue);
     });
@@ -93,9 +95,7 @@ describe('New Feature', () => {
         });
 
         it('should track steps', () => {
-            const result = new HowNow(100)
-                .as('test.newMethod')
-                .newMethod(arg);
+            const result = new HowNow(100).as('test.newMethod').newMethod(arg);
 
             const steps = result.getSteps();
             expect(steps[0].tokenKey).toBe('test.newMethod');
@@ -107,11 +107,13 @@ describe('New Feature', () => {
 ## Continuous Integration
 
 Before publishing:
+
 ```bash
 npm run prepublishOnly
 ```
 
 This will:
+
 1. Run linting
 2. Run all tests
 3. Build the package
