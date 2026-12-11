@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Decimal } from 'decimal.js';
 import HowNow, { Operator } from '../src/HowNow.js';
 
