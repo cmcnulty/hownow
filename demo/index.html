@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>hownow: calculations that explain themselves</title>
+        <meta
+            name="description"
+            content="A JavaScript and TypeScript library that records each step of a calculation, so you can show people how you got the number, in their language."
+        />
+        <link rel="stylesheet" href="./style.css" />
+    </head>
+    <body>
+        <header>
+            <h1>hownow</h1>
+            <p class="lede">
+                Calculations that explain themselves. hownow records each step of a calculation with a translation key
+                and its values, so you can show people how you got the number, in their language.
+            </p>
+            <pre class="install"><code>npm install hownow</code></pre>
+        </header>
+
+        <main>
+            <form id="inputs" aria-label="Calculator inputs">
+                <label>Yearly salary <input name="salary" type="number" min="0" step="1000" value="72000" /></label>
+                <label
+                    >Paychecks a year
+                    <select name="periods">
+                        <option value="12">12 (monthly)</option>
+                        <option value="24">24 (twice a month)</option>
+                        <option value="26" selected>26 (every two weeks)</option>
+                        <option value="52">52 (weekly)</option>
+                    </select>
+                </label>
+                <label
+                    >Retirement contribution (%)
+                    <input name="retirement" type="number" min="0" max="100" step="0.5" value="6"
+                /></label>
+                <label
+                    >Tax withheld (%) <input name="tax" type="number" min="0" max="100" step="0.5" value="22"
+                /></label>
+                <fieldset>
+                    <legend>Explain it in</legend>
+                    <label class="check"><input type="radio" name="lang" value="en" checked /> English</label>
+                    <label class="check"><input type="radio" name="lang" value="es" /> Español</label>
+                </fieldset>
+                <fieldset>
+                    <legend>Show the steps as</legend>
+                    <label class="check"
+                        ><input type="radio" name="view" value="list" checked /> A list <code>getSteps()</code></label
+                    >
+                    <label class="check"
+                        ><input type="radio" name="view" value="tree" /> A tree <code>toDisplayTree()</code></label
+                    >
+                </fieldset>
+            </form>
+
+            <section class="results" aria-live="polite">
+                <div class="stats">
+                    <div><span class="label">Take-home pay per paycheck</span><span id="net" class="value"></span></div>
+                </div>
+                <h2>How we got there</h2>
+                <ol id="steps" class="steps"></ol>
+                <h2>The code</h2>
+                <pre><code id="code"></code></pre>
+                <details>
+                    <summary>The steps hownow recorded</summary>
+                    <pre><code id="raw"></code></pre>
+                </details>
+            </section>
+        </main>
+
+        <footer>
+            <span id="version"></span> · <a href="https://github.com/cmcnulty/hownow">GitHub</a> ·
+            <a href="https://www.npmjs.com/package/hownow">npm</a> ·
+            <a href="./coverage/">Test coverage</a>
+        </footer>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>
